@@ -1,7 +1,5 @@
 """Real card runner: bridges Moatgate image generation/edit routes to Qwen-Image-2512 & Edit-2511."""
 
-from __future__ import annotations
-
 import os
 import sys
 from pathlib import Path
