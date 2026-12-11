@@ -1,6 +1,6 @@
 schema: 1
 id: qwen-image-2512
-version: 1.0.0
+version: 1.1.0
 display_name: "Qwen-Image-2512 & Edit-2511"
 summary: "Full-HD text-to-image (2512) and reference image editing (Edit-2511) on 1, 2 or 4 Tenstorrent p150a"
 modality: image
