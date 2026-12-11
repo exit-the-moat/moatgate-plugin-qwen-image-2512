@@ -1,0 +1,120 @@
+schema: 1
+id: qwen-image-2512
+version: 1.0.0
+display_name: "Qwen-Image-2512 & Edit-2511"
+summary: "Full-HD text-to-image (2512) and reference image editing (Edit-2511) on 1, 2 or 4 Tenstorrent p150a"
+modality: image
+api: [POST /v1/images/generations, POST /v1/images/edits]
+model_names: [qwen-image-2512, qwen-image-edit-2511]
+runtime:
+  tt_metal: de59f8a
+  entry: [python, -u, -m, adapter.server]
+  fake_entry: [python, -m, adapter.fake_runner]
+  close_marker: "qwen-image: mesh closed|clean close done|MOATGATE_CLOSED"
+  ready_marker: "READY"
+  open_failure:
+    - "Timed out while waiting for active ethernet core"
+  phases:
+    - {match: "building tensor cache|cache_build|converting", phase: cache_build}
+    - {match: "(?i)warm", phase: warmup}
+topologies:
+  - name: 1card
+    cards: 1
+    model_names: [qwen-image-2512]
+    models: [Qwen/Qwen-Image-2512]
+    env: {QWEN_IMAGE_MODE: card}
+    card_dram_gb: unmeasured
+    host_ram_gb: unmeasured
+    cpu_threads: unmeasured
+    max_concurrency: 1
+    queue_depth: 16
+    load_min: {cold: 8.0, warm: 0.25}
+    load_min_source: "qwen-image-2512-p150x2 README: 478 s cold cache build, 12-15 s warm"
+    reset_after_stop: unclean
+    measured_on: [x16]
+  - name: 2card-split
+    cards: 2
+    links: required
+    mesh: [1, 2]
+    model_names: [qwen-image-2512]
+    models: [Qwen/Qwen-Image-2512]
+    env: {QWEN_IMAGE_MODE: split}
+    card_dram_gb: unmeasured
+    host_ram_gb: unmeasured
+    cpu_threads: unmeasured
+    max_concurrency: 1
+    queue_depth: 16
+    load_min: {cold: 8.0, warm: 0.25}
+    load_min_source: "qwen-image-2512-p150x2 README: 475 s cold cache build, 15 s warm"
+    reset_after_stop: unclean
+  - name: 4card-cfg2tp2
+    cards: 4
+    links: required
+    mesh: [2, 2]
+    model_names: [qwen-image-2512]
+    models: [Qwen/Qwen-Image-2512]
+    env: {QWEN_IMAGE_MODE: cfg2tp2}
+    card_dram_gb: unmeasured
+    host_ram_gb: unmeasured
+    cpu_threads: unmeasured
+    max_concurrency: 1
+    queue_depth: 16
+    reset_after_stop: unclean
+  - name: 2card-edit
+    cards: 2
+    links: required
+    mesh: [1, 2]
+    model_names: [qwen-image-edit-2511]
+    models: [Qwen/Qwen-Image-Edit-2511]
+    env: {QWEN_IMAGE_MODE: edit-tp2}
+    card_dram_gb: unmeasured
+    host_ram_gb: unmeasured
+    cpu_threads: unmeasured
+    max_concurrency: 1
+    queue_depth: 16
+    reset_after_stop: unclean
+  - name: 4card-edit
+    cards: 4
+    links: required
+    mesh: [2, 2]
+    model_names: [qwen-image-edit-2511]
+    models: [Qwen/Qwen-Image-Edit-2511]
+    env: {QWEN_IMAGE_MODE: edit-cfg2tp2}
+    card_dram_gb: unmeasured
+    host_ram_gb: unmeasured
+    cpu_threads: unmeasured
+    max_concurrency: 1
+    queue_depth: 16
+    reset_after_stop: unclean
+models:
+  - {repo: Qwen/Qwen-Image-2512, revision: 25468b98e3276ca6700de15c6628e51b7de54a26, local_name: qwen-image-2512,
+     size_gb: 54, licence: Apache-2.0}
+  - {repo: Qwen/Qwen-Image-Edit-2511, revision: main, local_name: qwen-image-edit-2511,
+     size_gb: unmeasured, licence: Apache-2.0}
+licence:
+  spdx: Apache-2.0
+  osi: true
+  ai_disclosure: true
+  summary: "Apache-2.0: commercial use, redistribution and hosting allowed; keep the licence, mark changes."
+  restrictions: []
+fake: true
+requires:
+  plugin_api: 1
+  moatgate: ">=0.1, <0.5"
+  runtime: image:de59f8a
+  firmware: ">=19.15.0"
+  tt_kmd: ">=2.11.0"
+  arch: blackhole
+  boards: [p150a]
+build:
+  kind: none
+  steps: []
+permissions:
+  network_at_runtime: false
+  host_ram_gb: unmeasured
+  writes: [cache]
+cache_gb: {1card: 28, 2card-split: 29, 4card-cfg2tp2: 29}
+facts:
+  - {fact: "53.68 pictures/h (67.1 s) full HD on 2 cards (tensor split)", source: "qwen-image-2512-p150x2 README, 12 Nov 2026"}
+  - {fact: "100.83 pictures/h (35.7 s) full HD on 4 cards (CFG over 2 pairs)", source: "research/ep6-4card-img-vid-2026-12-02.md"}
+  - {fact: "Edit-2511 1 ref: 55.0 s warm on 2 cards, 28.8 s warm on 4 cards", source: "research/ep6-4card-img-vid-2026-12-02.md"}
