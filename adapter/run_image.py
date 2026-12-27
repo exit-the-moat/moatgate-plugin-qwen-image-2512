@@ -1,4 +1,4 @@
-"""Container-aware CLI image generation/edit bridge for Qwen-Image-2512 & Edit-2511 (/opt/ep3)."""
+"""Container-aware CLI image generation/edit bridge for Qwen-Image-2512 & Edit-2511."""
 
 from __future__ import annotations
 
@@ -82,8 +82,8 @@ def main() -> int:
         sys.stderr.write("Qwen-Image-2512 weights not found in MOATGATE_MODEL_PATHS; download weights first\n")
         return 3
 
-    ep3_root = Path(os.environ.get("QWEN_IMAGE_2512_ROOT", "/opt/ep3"))
-    script = ep3_root / ("edit_demo.py" if task == "edit" else "gen.py")
+    qi_root = Path(os.environ.get("QWEN_IMAGE_2512_ROOT", "/opt/qwen-image-2512"))
+    script = qi_root / ("edit_demo.py" if task == "edit" else "gen.py")
     if not script.is_file():
         sys.stderr.write(f"Qwen-Image-2512 harness script not found at {script}\n")
         return 3
