@@ -25,9 +25,7 @@ def main() -> None:
         modality="image",
         cmd_env_var="MOATGATE_QWEN_IMAGE_2512_CMD",
         script_candidates=[
-            PLUGIN_DIR / "harness" / "gen.py",
             PLUGIN_DIR / "adapter" / "run_image.py",
-            Path("/opt/qwen-image-2512/harness/gen.py"),
         ],
         default_out_ext="png",
         default_mime="image/png",

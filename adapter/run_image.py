@@ -82,7 +82,7 @@ def main() -> int:
         sys.stderr.write("Qwen-Image-2512 weights not found in MOATGATE_MODEL_PATHS; download weights first\n")
         return 3
 
-    qi_root = Path(os.environ.get("QWEN_IMAGE_2512_ROOT", "/opt/qwen-image-2512"))
+    qi_root = Path(os.environ.get("QWEN_IMAGE_2512_ROOT", str(Path(__file__).resolve().parent.parent / "engine")))
     script = qi_root / ("edit_demo.py" if task == "edit" else "gen.py")
     if not script.is_file():
         sys.stderr.write(f"Qwen-Image-2512 harness script not found at {script}\n")
@@ -108,7 +108,7 @@ def main() -> int:
         "TT_VISIBLE_DEVICES": cards,
         "QWEN_IMAGE_MODEL_DIR": str(model_dir),
         "TT_METAL_CACHE": os.environ.get("MOATGATE_CACHE_DIR", "/data/cache/qwen-image-2512"),
-        "PYTHONPATH": os.pathsep.join([tt_home, f"{tt_home}/ttnn", str(ep3_root)]),
+        "PYTHONPATH": os.pathsep.join([tt_home, f"{tt_home}/ttnn", str(qi_root)]),
     })
 
     with tempfile.TemporaryDirectory(prefix="mg_qi2512_") as td:
@@ -123,7 +123,7 @@ def main() -> int:
                     rp.write_bytes(base64.b64decode(b64))
                     cmd.extend(["--image", str(rp)])
         print("MOATGATE_PROGRESS 2/4 Running Qwen-Image-2512 DiT on card(s)", flush=True)
-        rc = subprocess.call(cmd, cwd=str(ep3_root), env=env)
+        rc = subprocess.call(cmd, cwd=str(qi_root), env=env)
         if rc != 0:
             return rc
 
